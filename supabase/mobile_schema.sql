@@ -102,50 +102,74 @@ create table if not exists public.historico_sincronizacao (
 create index if not exists idx_historico_sync_usuario_data
     on public.historico_sincronizacao (usuario_id, ocorrido_em desc);
 
--- 6. RLS: equipe autenticada compartilha localidades, questionários e fotografias.
+-- 6. RLS: dados compartilhados para leitura, escrita restrita ao autor.
 alter table public.localidades enable row level security;
 alter table public.dispositivos enable row level security;
+alter table public.questionarios enable row level security;
 alter table public.fotografias enable row level security;
 alter table public.historico_sincronizacao enable row level security;
 
+-- Localidades: toda a equipe autenticada consulta; somente o criador edita.
 drop policy if exists "Equipe autenticada consulta localidades" on public.localidades;
 create policy "Equipe autenticada consulta localidades"
     on public.localidades for select to authenticated using (true);
 drop policy if exists "Equipe autenticada cria localidades" on public.localidades;
 create policy "Equipe autenticada cria localidades"
-    on public.localidades for insert to authenticated with check (criado_por = auth.uid());
+    on public.localidades for insert to authenticated with check (criado_por = (select auth.uid()));
 drop policy if exists "Equipe autenticada atualiza localidades" on public.localidades;
-create policy "Equipe autenticada atualiza localidades"
-    on public.localidades for update to authenticated using (true) with check (true);
+create policy "Criador atualiza sua localidade"
+    on public.localidades for update to authenticated
+    using (criado_por = (select auth.uid()))
+    with check (criado_por = (select auth.uid()));
 
+-- Dispositivos: cada usuário administra somente os próprios aparelhos.
 drop policy if exists "Usuário consulta seus dispositivos" on public.dispositivos;
 create policy "Usuário consulta seus dispositivos"
-    on public.dispositivos for select to authenticated using (usuario_id = auth.uid());
+    on public.dispositivos for select to authenticated
+    using (usuario_id = (select auth.uid()));
 drop policy if exists "Usuário registra seus dispositivos" on public.dispositivos;
 create policy "Usuário registra seus dispositivos"
-    on public.dispositivos for insert to authenticated with check (usuario_id = auth.uid());
+    on public.dispositivos for insert to authenticated
+    with check (usuario_id = (select auth.uid()));
 drop policy if exists "Usuário atualiza seus dispositivos" on public.dispositivos;
 create policy "Usuário atualiza seus dispositivos"
-    on public.dispositivos for update to authenticated using (usuario_id = auth.uid()) with check (usuario_id = auth.uid());
+    on public.dispositivos for update to authenticated
+    using (usuario_id = (select auth.uid()))
+    with check (usuario_id = (select auth.uid()));
 
+-- Questionários: leitura compartilhada. Novos registros móveis devem informar o autor.
+-- criado_por NULL é aceito temporariamente para compatibilidade com o painel legado.
+drop policy if exists "Usuários autenticados consultam questionários" on public.questionarios;
+create policy "Equipe autenticada consulta questionários"
+    on public.questionarios for select to authenticated using (true);
+drop policy if exists "Usuários autenticados cadastram questionários" on public.questionarios;
+create policy "Usuários autenticados cadastram questionários"
+    on public.questionarios for insert to authenticated
+    with check (criado_por is null or criado_por = (select auth.uid()));
+drop policy if exists "Usuários autenticados atualizam questionários" on public.questionarios;
+create policy "Criador atualiza seu questionário"
+    on public.questionarios for update to authenticated
+    using (criado_por = (select auth.uid()))
+    with check (criado_por = (select auth.uid()));
+
+-- Fotografias: equipe consulta; cada usuário registra somente em seu próprio nome.
 drop policy if exists "Equipe autenticada consulta fotografias" on public.fotografias;
 create policy "Equipe autenticada consulta fotografias"
     on public.fotografias for select to authenticated using (true);
 drop policy if exists "Equipe autenticada registra fotografias" on public.fotografias;
-create policy "Equipe autenticada registra fotografias"
-    on public.fotografias for insert to authenticated with check (enviada_por = auth.uid());
+create policy "Usuário registra suas fotografias"
+    on public.fotografias for insert to authenticated
+    with check (enviada_por = (select auth.uid()));
 
+-- Histórico de sincronização: cada usuário consulta e registra seu próprio histórico.
 drop policy if exists "Usuário consulta seu histórico de sincronização" on public.historico_sincronizacao;
 create policy "Usuário consulta seu histórico de sincronização"
-    on public.historico_sincronizacao for select to authenticated using (usuario_id = auth.uid());
+    on public.historico_sincronizacao for select to authenticated
+    using (usuario_id = (select auth.uid()));
 drop policy if exists "Usuário registra seu histórico de sincronização" on public.historico_sincronizacao;
 create policy "Usuário registra seu histórico de sincronização"
-    on public.historico_sincronizacao for insert to authenticated with check (usuario_id = auth.uid());
-
--- Políticas de atualização para permitir sincronização idempotente de questionários.
-drop policy if exists "Usuários autenticados atualizam questionários" on public.questionarios;
-create policy "Usuários autenticados atualizam questionários"
-    on public.questionarios for update to authenticated using (true) with check (true);
+    on public.historico_sincronizacao for insert to authenticated
+    with check (usuario_id = (select auth.uid()));
 
 -- 7. Bucket privado para fotos originais. Não tornar público.
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
@@ -167,9 +191,12 @@ create policy "Equipe autenticada consulta fotos CONDER"
     using (bucket_id = 'conder-pesquisas');
 
 drop policy if exists "Equipe autenticada envia fotos CONDER" on storage.objects;
-create policy "Equipe autenticada envia fotos CONDER"
+create policy "Usuário envia fotos CONDER em sua pasta"
     on storage.objects for insert to authenticated
-    with check (bucket_id = 'conder-pesquisas');
+    with check (
+        bucket_id = 'conder-pesquisas'
+        and (storage.foldername(name))[1] = (select auth.uid())::text
+    );
 
 comment on table public.localidades is 'Localidades compartilhadas pela equipe do aplicativo móvel CONDER.';
 comment on table public.fotografias is 'Metadados de fotos armazenadas no bucket privado conder-pesquisas.';
