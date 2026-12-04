@@ -98,7 +98,7 @@ except Exception as erro:
 
 st.caption(f"Filtro atual: **{escolha}** · {len(df)} questionário(s) encontrado(s).")
 aba_analise, aba_cadastro, aba_fotos, aba_abertas, aba_base = st.tabs([
-    "Tabulação percentual", "Cadastrar ficha", "Respostas abertas", "Base de dados"
+    "Tabulação percentual", "Cadastrar ficha", "Importar por fotos", "Respostas abertas", "Base de dados"
 ])
 
 with aba_analise:
