@@ -64,4 +64,29 @@ A tabela `public.questionarios` guarda um identificador gerado pelo banco, a loc
 - As políticas iniciais permitem leitura e inserção a qualquer usuário autenticado do projeto. Convide apenas pessoas autorizadas. Restrições por localidade/usuário ainda precisam ser definidas se forem necessárias.
 - Antes de inserir dados reais, valide a hospedagem e o tratamento com a equipe responsável da CONDER, incluindo LGPD, perfis de acesso, backup e retenção. Evite dados identificáveis de moradores quando não forem necessários.
 
+## Cliente móvel Flutter
+
+O diretório `tabulador_conder/` contém um aplicativo Flutter para coleta e tabulação de pesquisas em dispositivos móveis ou desktop.
+
+Funcionalidades atuais:
+
+- Registro da localidade da obra.
+- Avaliação geral da obra.
+- Avaliação da sensação de segurança após a obra.
+- Avaliação do atendimento da equipe social PTS.
+- Indicadores de quantidade e percentual por resposta.
+
+Limitação atual:
+
+- Os questionários são mantidos apenas na memória do aplicativo.
+- Persistência offline, sincronização com Supabase, login e envio de fotos ainda não estão conectados ao aplicativo Flutter.
+
+Executar o cliente Flutter:
+
+```bash
+cd tabulador_conder
+flutter pub get
+flutter run
+```
+
 **Importante:** o código e o schema foram publicados, mas o banco Supabase ainda precisa ser criado e configurado com credenciais pelo responsável autorizado. O aplicativo não foi validado em ambiente de produção.

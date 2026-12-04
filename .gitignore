@@ -5,3 +5,12 @@ venv/
 .env
 .streamlit/secrets.toml
 .DS_Store
+
+# Flutter
+tabulador_conder/.dart_tool/
+tabulador_conder/.flutter-plugins
+tabulador_conder/.flutter-plugins-dependencies
+tabulador_conder/.widget_preview/
+tabulador_conder/build/
+tabulador_conder/coverage/
+tabulador_conder/docs/
