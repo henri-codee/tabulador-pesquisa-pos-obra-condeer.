@@ -73,3 +73,30 @@ GEMINI_API_KEY = "SUA_CHAVE_GEMINI"
 A localidade é informada pelo usuário e aplicada às imagens do lote; o sistema não tenta deduzi-la pela foto. A imagem é enviada à API Gemini para interpretação e não é armazenada como arquivo no banco pelo aplicativo. A extração pode errar marcações, manuscritos ou fotos desfocadas: a conferência humana é obrigatória.
 
 **Privacidade:** o envio da imagem a um serviço externo de IA é um tratamento/compartilhamento de dados que deve ser avaliado e autorizado pela instituição antes do uso com fichas reais. Não envie imagens que contenham dados pessoais desnecessários ou informações sensíveis sem a devida autorização e salvaguardas.
+
+
+## 7. Preparar o banco para o aplicativo móvel offline (Android/iOS)
+
+A migração móvel é separada para não interromper o painel Streamlit existente.
+
+1. Primeiro, execute `supabase/schema.sql` em um projeto novo, conforme as etapas anteriores.
+2. Depois, execute todo o arquivo `supabase/mobile_schema.sql` no SQL Editor.
+3. Confira se foram criadas as tabelas `localidades`, `dispositivos`, `fotografias` e `historico_sincronizacao`.
+4. Confira se a tabela `questionarios` recebeu `sync_id` e `localidade_id`.
+5. O bucket privado `conder-pesquisas` será criado para armazenar as imagens originais.
+
+### Regras do aplicativo móvel
+
+- Cadastros de localidades exigem nome, município e UF.
+- Localidades são compartilhadas com todos os usuários autenticados da equipe.
+- A combinação nome + município + UF é protegida contra duplicidade, ignorando diferenças de maiúsculas/minúsculas e espaços repetidos.
+- O aplicativo gera UUIDs no aparelho para identificar registros e evitar duplicações durante reenvios.
+- Cada pesquisa móvel deve guardar `localidade_id` e também preencher a coluna antiga `localidade` enquanto o painel Streamlit utilizar esse campo textual.
+- Fotografias originais são enviadas ao bucket privado; a tabela `fotografias` guarda apenas metadados e o caminho do arquivo.
+- O aplicativo deve manter os dados locais até confirmar que o registro e, quando aplicável, a foto foram recebidos pelo servidor.
+
+### Atenção à migração dos dados antigos
+
+Os questionários já existentes são preservados. A coluna `localidade_id` fica inicialmente vazia nos registros antigos porque o banco atual não contém município e UF suficientes para associá-los com segurança. Faça a associação dessas fichas às localidades corretas depois de confirmar os municípios; não invente essa informação.
+
+A migração prepara o banco, mas não cria o projeto Supabase, não configura credenciais e não significa que a sincronização móvel já esteja operacional. Essas etapas serão realizadas e testadas na implementação Flutter.
