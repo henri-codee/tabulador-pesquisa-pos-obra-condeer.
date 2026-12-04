@@ -54,3 +54,22 @@ Entre com o e-mail e a senha de um usuário criado no Supabase.
 Este repositório contém uma configuração técnica inicial, não uma autorização institucional para armazenar dados. Antes de inserir respostas reais, valide com a CONDER a hospedagem permitida, os responsáveis pelo tratamento, os perfis de acesso, a política de backup e retenção, e quais informações podem ser armazenadas. Evite inserir nomes, telefones, endereços residenciais ou outros dados que identifiquem moradores quando não forem necessários. As respostas abertas também podem conter dados pessoais e devem ser tratadas com cuidado.
 
 O projeto Supabase e suas credenciais precisam ser criados/configurados pelo responsável autorizado. O código no GitHub, sozinho, não cria o banco nem publica o aplicativo.
+
+## 6. Ativar extração de fichas por fotografia
+
+A aba **Importar por fotos** usa o Gemini Vision para interpretar fotografias de fichas preenchidas e estruturar as respostas.
+
+1. Crie uma chave de API no [Google AI Studio](https://aistudio.google.com/app/apikey).
+2. Adicione também este segredo no Streamlit:
+
+```toml
+GEMINI_API_KEY = "SUA_CHAVE_GEMINI"
+```
+
+3. No aplicativo, abra **Importar por fotos**, selecione as imagens e informe a localidade.
+4. Clique em **Ler respostas das fotos**.
+5. Revise e corrija os campos identificados e só então confirme a gravação no banco.
+
+A localidade é informada pelo usuário e aplicada às imagens do lote; o sistema não tenta deduzi-la pela foto. A imagem é enviada à API Gemini para interpretação e não é armazenada como arquivo no banco pelo aplicativo. A extração pode errar marcações, manuscritos ou fotos desfocadas: a conferência humana é obrigatória.
+
+**Privacidade:** o envio da imagem a um serviço externo de IA é um tratamento/compartilhamento de dados que deve ser avaliado e autorizado pela instituição antes do uso com fichas reais. Não envie imagens que contenham dados pessoais desnecessários ou informações sensíveis sem a devida autorização e salvaguardas.
