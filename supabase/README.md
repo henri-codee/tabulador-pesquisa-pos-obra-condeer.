@@ -1,0 +1,56 @@
+# Configuração do banco Supabase
+
+O aplicativo usa PostgreSQL hospedado no Supabase. Os questionários são persistidos na tabela `public.questionarios` e consultados pelo campo **localidade**.
+
+## 1. Criar o projeto
+
+1. Crie um projeto no [Supabase](https://supabase.com/).
+2. Aguarde a criação do banco PostgreSQL.
+3. No painel, abra **SQL Editor**.
+4. Copie e execute todo o conteúdo do arquivo `supabase/schema.sql`.
+
+O script cria a tabela, índices e políticas de segurança (RLS). As consultas e gravações são permitidas somente a usuários autenticados.
+
+## 2. Criar os usuários autorizados
+
+No painel Supabase, abra **Authentication → Users** e convide/crie os usuários que poderão acessar o tabulador. O aplicativo não oferece cadastro público. Compartilhe as credenciais somente com pessoas autorizadas pela instituição.
+
+A política inicial permite que qualquer usuário autenticado nesse projeto consulte e insira todos os questionários. Portanto, use apenas contas de uma equipe de confiança. Se for necessário restringir cada usuário a localidades específicas, será preciso definir essa regra institucional antes de ampliar o acesso.
+
+## 3. Configurar as credenciais no Streamlit
+
+No Supabase, abra **Project Settings → API** e copie:
+- Project URL;
+- chave pública/anon (não use a chave `service_role`).
+
+No ambiente do Streamlit, configure os Secrets:
+
+```toml
+SUPABASE_URL = "https://SEU-PROJETO.supabase.co"
+SUPABASE_ANON_KEY = "SUA_CHAVE_PUBLICA_ANON"
+```
+
+Em execução local, crie `.streamlit/secrets.toml` com o mesmo conteúdo. Esse arquivo já está no `.gitignore`; nunca o envie ao GitHub.
+
+## 4. Instalar e executar
+
+```bash
+pip install -r requirements.txt
+streamlit run app.py
+```
+
+Entre com o e-mail e a senha de um usuário criado no Supabase.
+
+## 5. Como os dados ficam organizados
+
+- **Localidade** é o filtro principal de consulta.
+- **Poligonal** é um campo opcional para detalhar a área dentro da localidade.
+- Cada questionário recebe um identificador sequencial gerado pelo banco.
+- Os filtros afetam indicadores, tabelas, respostas abertas e arquivos exportados.
+- A importação CSV/Excel grava as fichas no banco; o identificador importado é substituído pelo identificador gerado pelo banco.
+
+## Cuidados antes de usar dados reais
+
+Este repositório contém uma configuração técnica inicial, não uma autorização institucional para armazenar dados. Antes de inserir respostas reais, valide com a CONDER a hospedagem permitida, os responsáveis pelo tratamento, os perfis de acesso, a política de backup e retenção, e quais informações podem ser armazenadas. Evite inserir nomes, telefones, endereços residenciais ou outros dados que identifiquem moradores quando não forem necessários. As respostas abertas também podem conter dados pessoais e devem ser tratadas com cuidado.
+
+O projeto Supabase e suas credenciais precisam ser criados/configurados pelo responsável autorizado. O código no GitHub, sozinho, não cria o banco nem publica o aplicativo.
