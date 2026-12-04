@@ -122,4 +122,8 @@ flutter pub get
 flutter run
 ```
 
+### APK Android para teste
+
+Baixe o [APK do Tabulador CONDER](downloads/tabulador-conder-android.apk) para instalar e testar em um aparelho Android. Este APK usa assinatura de depuração e não está pronto para publicação na Google Play. Os questionários ainda ficam somente na memória do aplicativo.
+
 **Importante:** o código e o schema foram publicados, mas o banco Supabase ainda precisa ser criado e configurado com credenciais pelo responsável autorizado. O aplicativo não foi validado em ambiente de produção.
