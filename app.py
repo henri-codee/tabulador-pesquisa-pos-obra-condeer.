@@ -7,7 +7,8 @@ import plotly.express as px
 import streamlit as st
 
 from processador import gerar_relatorio_completo, preparar_base
-from extrator_fotos import chave_disponivel, extrair_ficha\nfrom supabase_db import (
+from extrator_fotos import chave_disponivel, extrair_ficha
+from supabase_db import (
     autenticar, configuracao_disponivel, criar_cliente, encerrar_sessao,
     inserir_questionario, inserir_questionarios, listar_localidades,
     consultar_questionarios,
