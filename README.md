@@ -8,11 +8,43 @@ Aplicação em Python e Streamlit para registrar, importar, analisar e tabular r
 - Persistência dos questionários em PostgreSQL pelo Supabase.
 - Login para usuários previamente cadastrados no Supabase.
 - Consulta e filtro por **localidade**; poligonal opcional como detalhamento.
-- Importação de bases CSV e Excel diretamente para o banco.\n- Extração assistida de respostas a partir de fotos das fichas, com localidade informada pelo operador e revisão obrigatória antes de salvar.
+- Importação de bases CSV e Excel diretamente para o banco.
+- Extração assistida de respostas a partir de fotos das fichas, com localidade informada pelo operador e revisão obrigatória antes de salvar.
 - Frequências absolutas e percentuais para perguntas objetivas.
 - Tratamento de perguntas condicionais: Q2.1 somente entre respostas SIM na Q2; Q7.1 vinculada à participação na Q7.
 - Tabulação de múltipla escolha na Q6.
 - Gráficos interativos, respostas abertas e exportação Excel/CSV.
+
+## Ferramentas e tecnologias
+
+### Aplicação web — Python
+
+- **Python**: linguagem usada no painel e no processamento das respostas.
+- **Streamlit**: cria a interface web para login, cadastro, consulta, importação e visualização dos questionários.
+- **pandas**: lê, organiza, valida e tabula os dados das pesquisas.
+- **Plotly Express**: gera os gráficos interativos do painel.
+- **openpyxl**: permite ler planilhas Excel e gerar relatórios `.xlsx`.
+- **Supabase Python client**: conecta o painel ao Supabase para autenticar usuários e consultar ou gravar questionários.
+- **Supabase / PostgreSQL**: banco de dados persistente; o Supabase também fornece autenticação e políticas de acesso.
+- **Google Gemini (`google-genai`)**: interpreta fotos de fichas e sugere respostas estruturadas. As imagens são enviadas à API para análise e os resultados precisam ser conferidos antes de salvar.
+- **CSV**: formato de arquivo aceito para importar questionários e exportar a base filtrada.
+
+### Cliente móvel e multiplataforma — Flutter
+
+- **Flutter**: framework usado para construir a interface do aplicativo em plataformas como Android, iOS, Web e desktop.
+- **Dart**: linguagem de programação do cliente Flutter.
+- **Material UI / Material 3**: componentes visuais e tema da interface Flutter.
+- **flutter_test**: executa os testes automatizados da interface.
+- **flutter_lints**: regras de análise estática para ajudar a encontrar problemas no código Dart.
+- **CSV, Excel, path_provider e share_plus**: dependências declaradas para manipulação de arquivos, acesso a diretórios do dispositivo e compartilhamento. Essas funções ainda não estão integradas ao fluxo atual do aplicativo.
+
+**Limitação do cliente Flutter:** no momento, as respostas ficam apenas na memória durante a execução. Login, persistência no Supabase, sincronização offline e envio de fotos ainda não foram conectados ao aplicativo móvel.
+
+### Desenvolvimento e publicação
+
+- **Git**: controla o histórico de alterações do código.
+- **GitHub**: hospeda o repositório e permite compartilhar o código e suas versões.
+- **Flutter CLI**: gerencia dependências (`flutter pub get`), análise (`flutter analyze`) e testes (`flutter test`).
 
 ## Estrutura
 
@@ -35,7 +67,8 @@ Aplicação em Python e Streamlit para registrar, importar, analisar e tabular r
 1. Crie um projeto no Supabase.
 2. Execute o script `supabase/schema.sql` no SQL Editor.
 3. Crie/convide os usuários autorizados em **Authentication → Users**.
-4. Configure `SUPABASE_URL` e `SUPABASE_ANON_KEY` nos Secrets do Streamlit.\n5. Para leitura de fotos, configure também `GEMINI_API_KEY` (Google AI Studio).
+4. Configure `SUPABASE_URL` e `SUPABASE_ANON_KEY` nos Secrets do Streamlit.
+5. Para leitura de fotos, configure também `GEMINI_API_KEY` (Google AI Studio).
 6. Instale as dependências e execute:
 
 ```bash
