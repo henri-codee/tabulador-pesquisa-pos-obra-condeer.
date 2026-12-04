@@ -117,6 +117,7 @@ drop policy if exists "Equipe autenticada cria localidades" on public.localidade
 create policy "Equipe autenticada cria localidades"
     on public.localidades for insert to authenticated with check (criado_por = (select auth.uid()));
 drop policy if exists "Equipe autenticada atualiza localidades" on public.localidades;
+drop policy if exists "Criador atualiza sua localidade" on public.localidades;
 create policy "Criador atualiza sua localidade"
     on public.localidades for update to authenticated
     using (criado_por = (select auth.uid()))
@@ -140,13 +141,16 @@ create policy "Usuário atualiza seus dispositivos"
 -- Questionários: leitura compartilhada. Novos registros móveis devem informar o autor.
 -- criado_por NULL é aceito temporariamente para compatibilidade com o painel legado.
 drop policy if exists "Usuários autenticados consultam questionários" on public.questionarios;
+drop policy if exists "Equipe autenticada consulta questionários" on public.questionarios;
 create policy "Equipe autenticada consulta questionários"
     on public.questionarios for select to authenticated using (true);
+drop policy if exists "Usuários autenticados cadastram questionários" on public.questionarios;
 drop policy if exists "Usuários autenticados cadastram questionários" on public.questionarios;
 create policy "Usuários autenticados cadastram questionários"
     on public.questionarios for insert to authenticated
     with check (criado_por is null or criado_por = (select auth.uid()));
 drop policy if exists "Usuários autenticados atualizam questionários" on public.questionarios;
+drop policy if exists "Criador atualiza seu questionário" on public.questionarios;
 create policy "Criador atualiza seu questionário"
     on public.questionarios for update to authenticated
     using (criado_por = (select auth.uid()))
@@ -191,6 +195,7 @@ create policy "Equipe autenticada consulta fotos CONDER"
     using (bucket_id = 'conder-pesquisas');
 
 drop policy if exists "Equipe autenticada envia fotos CONDER" on storage.objects;
+drop policy if exists "Usuário envia fotos CONDER em sua pasta" on storage.objects;
 create policy "Usuário envia fotos CONDER em sua pasta"
     on storage.objects for insert to authenticated
     with check (
