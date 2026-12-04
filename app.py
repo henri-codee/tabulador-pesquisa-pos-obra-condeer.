@@ -7,7 +7,7 @@ import plotly.express as px
 import streamlit as st
 
 from processador import gerar_relatorio_completo, preparar_base
-from supabase_db import (
+from extrator_fotos import chave_disponivel, extrair_ficha\nfrom supabase_db import (
     autenticar, configuracao_disponivel, criar_cliente, encerrar_sessao,
     inserir_questionario, inserir_questionarios, listar_localidades,
     consultar_questionarios,
@@ -96,7 +96,7 @@ except Exception as erro:
     st.stop()
 
 st.caption(f"Filtro atual: **{escolha}** · {len(df)} questionário(s) encontrado(s).")
-aba_analise, aba_cadastro, aba_abertas, aba_base = st.tabs([
+aba_analise, aba_cadastro, aba_fotos, aba_abertas, aba_base = st.tabs([
     "Tabulação percentual", "Cadastrar ficha", "Respostas abertas", "Base de dados"
 ])
 
@@ -196,3 +196,72 @@ with aba_base:
     st.dataframe(df, use_container_width=True, hide_index=True)
     st.download_button("Baixar base filtrada em CSV", df.to_csv(index=False).encode("utf-8-sig"),
                        file_name="base_pesquisa_pos_obra_CONDER.csv", mime="text/csv")
+
+
+with aba_fotos:
+    st.subheader("Extrair questionários de fotografias")
+    st.write("Envie fotos das fichas preenchidas. Antes de processar, informe a localidade à qual todas as imagens enviadas pertencem.")
+    localidade_fotos = st.text_input("De qual localidade são estas pesquisas? *", key="localidade_fotos")
+    fotos = st.file_uploader(
+        "Selecionar fotos das fichas",
+        type=["jpg", "jpeg", "png", "webp"],
+        accept_multiple_files=True,
+        key="upload_fotos_questionarios",
+    )
+    if not chave_disponivel():
+        st.warning("Para ativar a leitura inteligente das imagens, configure GEMINI_API_KEY nos Secrets do Streamlit.")
+    if fotos and st.button("Ler respostas das fotos", disabled=not (localidade_fotos.strip() and chave_disponivel())):
+        extraidas = []
+        erros = []
+        barra = st.progress(0)
+        for indice, foto in enumerate(fotos):
+            try:
+                mime = foto.type or "image/jpeg"
+                dados = extrair_ficha(foto.getvalue(), mime)
+                dados["localidade"] = localidade_fotos.strip()
+                dados["poligonal"] = ""
+                dados["arquivo_origem"] = foto.name
+                extraidas.append(dados)
+            except Exception as erro:
+                erros.append(f"{foto.name}: {erro}")
+            barra.progress((indice + 1) / len(fotos))
+        st.session_state["fichas_extraidas_fotos"] = extraidas
+        st.session_state["erros_extracao_fotos"] = erros
+        st.success(f"{len(extraidas)} ficha(s) lida(s). Confira os campos antes de salvar.")
+        if erros:
+            for mensagem in erros:
+                st.error(mensagem)
+
+    pendentes = st.session_state.get("fichas_extraidas_fotos", [])
+    if pendentes:
+        st.info("Revise e corrija as respostas abaixo. Campos em branco podem indicar escrita ilegível ou marcação duvidosa.")
+        revisao = pd.DataFrame(pendentes)
+        colunas_revisao = [
+            "arquivo_origem", "localidade", "poligonal", "q1_tempo_residencia",
+            "q2_deslizamento", "q2_vitimas", "q3_como_soube",
+            "q4_pontos_pos_neg", "q5_melhorou_vida", "q6_beneficios",
+            "q7_participou_social", "q7_qual_atividade", "q8_avaliacao_social",
+            "q8_porque", "q9_sugestao_critica", "observacoes_conferencia",
+        ]
+        editavel = st.data_editor(
+            revisao.reindex(columns=colunas_revisao),
+            use_container_width=True,
+            hide_index=True,
+            num_rows="fixed",
+            key="editor_fichas_fotos",
+        )
+        if st.button("Confirmar e salvar fichas no banco", type="primary"):
+            try:
+                registros = []
+                for _, linha in editavel.iterrows():
+                    registro = linha.to_dict()
+                    registro.pop("arquivo_origem", None)
+                    registro.pop("observacoes_conferencia", None)
+                    registro["localidade"] = localidade_fotos.strip() or registro.get("localidade", "")
+                    registros.append(registro)
+                quantidade = inserir_questionarios(cliente, pd.DataFrame(registros))
+                st.session_state.pop("fichas_extraidas_fotos", None)
+                st.success(f"{quantidade} questionário(s) salvo(s) no banco.")
+                st.rerun()
+            except Exception as erro:
+                st.error(f"Não foi possível salvar as fichas: {erro}")
