@@ -8,7 +8,7 @@ Aplicação em Python e Streamlit para registrar, importar, analisar e tabular r
 - Persistência dos questionários em PostgreSQL pelo Supabase.
 - Login para usuários previamente cadastrados no Supabase.
 - Consulta e filtro por **localidade**; poligonal opcional como detalhamento.
-- Importação de bases CSV e Excel diretamente para o banco.
+- Importação de bases CSV e Excel diretamente para o banco.\n- Extração assistida de respostas a partir de fotos das fichas, com localidade informada pelo operador e revisão obrigatória antes de salvar.
 - Frequências absolutas e percentuais para perguntas objetivas.
 - Tratamento de perguntas condicionais: Q2.1 somente entre respostas SIM na Q2; Q7.1 vinculada à participação na Q7.
 - Tabulação de múltipla escolha na Q6.
@@ -35,15 +35,15 @@ Aplicação em Python e Streamlit para registrar, importar, analisar e tabular r
 1. Crie um projeto no Supabase.
 2. Execute o script `supabase/schema.sql` no SQL Editor.
 3. Crie/convide os usuários autorizados em **Authentication → Users**.
-4. Configure `SUPABASE_URL` e `SUPABASE_ANON_KEY` nos Secrets do Streamlit.
-5. Instale as dependências e execute:
+4. Configure `SUPABASE_URL` e `SUPABASE_ANON_KEY` nos Secrets do Streamlit.\n5. Para leitura de fotos, configure também `GEMINI_API_KEY` (Google AI Studio).
+6. Instale as dependências e execute:
 
 ```bash
 pip install -r requirements.txt
 streamlit run app.py
 ```
 
-O passo a passo está em [supabase/README.md](supabase/README.md).
+O passo a passo está em [supabase/README.md](supabase/README.md). A leitura de fotos usa o Gemini Vision; as imagens são enviadas à API para interpretação e as respostas extraídas precisam ser revisadas antes da gravação.
 
 ## Modelo de dados
 
