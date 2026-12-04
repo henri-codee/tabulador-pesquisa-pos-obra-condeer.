@@ -94,6 +94,10 @@ A migração móvel é separada para não interromper o painel Streamlit existen
 - Cada pesquisa móvel deve guardar `localidade_id` e também preencher a coluna antiga `localidade` enquanto o painel Streamlit utilizar esse campo textual.
 - Fotografias originais são enviadas ao bucket privado; a tabela `fotografias` guarda apenas metadados e o caminho do arquivo.
 - O aplicativo deve manter os dados locais até confirmar que o registro e, quando aplicável, a foto foram recebidos pelo servidor.
+- A equipe autenticada pode consultar localidades, questionários e fotografias; a edição de localidades e questionários fica restrita ao usuário criador.
+- Cada usuário administra somente os próprios dispositivos e consulta/registra somente o próprio histórico de sincronização.
+- Para enviar fotos ao Storage, o aplicativo deve usar um caminho cuja primeira pasta seja o UUID do usuário autenticado (por exemplo: `<UUID_DO_USUARIO>/<UUID_DA_PESQUISA>/<arquivo>.jpg`). O bucket é privado.
+- O painel legado pode continuar inserindo questionários sem `criado_por` durante a transição; esses registros não ficam editáveis pelas políticas móveis até serem atribuídos corretamente.
 
 ### Atenção à migração dos dados antigos
 
